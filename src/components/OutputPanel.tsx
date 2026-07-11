@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { Download, Copy, Code2, Eye, FileText, Check, FileArchive, Sparkles, ImageIcon } from "lucide-react";
+import { Download, Copy, Code2, Eye, FileText, Check, FileArchive, Sparkles } from "lucide-react";
 import { copyToClipboard, cn } from "@/lib/utils";
 import { buildSiteZip, downloadBlob } from "@/lib/exporter";
 import { toast } from "sonner";

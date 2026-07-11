@@ -6,7 +6,7 @@ App Next.js 15 que usa modelos Ollama locais/cloud para gerar sites completos, c
 - **Next.js 15** (App Router) + **React 19** + **TypeScript 5**
 - **Tailwind CSS 3** + animações custom
 - **Zustand** (estado global / histórico)
-- **Ollama** (16 modelos mapeados por papel)
+- **Ollama** (9 modelos configurados por papel)
 
 ## Como rodar
 
@@ -48,3 +48,22 @@ cp .env.example .env.local
 - 📋 Copiar / baixar resultado (.html ou .md)
 - 🎯 Picker de modelo com indicador `ready` / `puxar`
 - 📡 Status do Ollama em tempo real (header)
+
+## APIs internas
+
+| Rota | Método | Função |
+|---|---|---|
+| `/api/chat` | `GET` | Verifica o Ollama e lista os modelos locais disponíveis. |
+| `/api/chat` | `POST` | Encaminha mensagens ao Ollama e devolve a resposta por SSE. |
+| `/api/files` | `POST` | Extrai texto de arquivos suportados e prepara imagens para o contexto. |
+| `/api/history` | `GET`, `POST` | Lê e atualiza o histórico local em `.data/history.json`. |
+| `/api/image` | `GET`, `POST` | Detecta e usa ComfyUI ou Automatic1111 para gerar imagens. |
+
+Essas rotas são destinadas a uso local ou privado e não incluem autenticação ou rate limiting para exposição pública.
+
+## Limites de entrada
+
+- Chat: até 10 mensagens, 500.000 caracteres totais e 8 imagens PNG, JPEG, WebP ou GIF de até 10 MB cada.
+- Arquivos: até 8 por requisição, 10 MB por arquivo e 50.000 caracteres extraídos por arquivo.
+- Imagens: prompt e negative prompt de até 2.000 caracteres, dimensões entre 256 e 2.048 px e até 100 steps.
+- Histórico: até 200 gerações. Anexos não são persistidos.

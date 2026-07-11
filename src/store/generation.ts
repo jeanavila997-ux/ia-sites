@@ -53,8 +53,39 @@ interface GenState {
 }
 
 const SERVER = "/api/history";
-async function postHistory(body: any) {
-  try { await fetch(SERVER, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }); } catch {}
+
+type StoredGeneration = {
+  _id: string;
+  mode: GenerationMode;
+  title: string;
+  brief: string;
+  model: string;
+  output: string;
+  _savedAt: number;
+};
+
+function isStoredGeneration(value: unknown): value is StoredGeneration {
+  if (typeof value !== "object" || value === null || Array.isArray(value)) return false;
+  const item = value as Record<string, unknown>;
+  return (
+    typeof item._id === "string" &&
+    (item.mode === "site" || item.mode === "creative" || item.mode === "planner") &&
+    typeof item.title === "string" &&
+    typeof item.brief === "string" &&
+    typeof item.model === "string" &&
+    typeof item.output === "string" &&
+    typeof item._savedAt === "number"
+  );
+}
+async function postHistory(body: unknown) {
+  const response = await fetch(SERVER, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+  });
+  if (!response.ok) {
+    throw new Error("Não foi possível atualizar o histórico.");
+  }
 }
 
 export const useGen = create<GenState>((set, get) => ({
@@ -86,7 +117,7 @@ export const useGen = create<GenState>((set, get) => ({
   save: async (g) => {
     const local: Generation = { ...g, id: crypto.randomUUID(), createdAt: Date.now() };
     set((st) => ({ generations: [local, ...st.generations].slice(0, 50) }));
-    await postHistory({ action: "add", item: g });
+    await postHistory({ action: "add", item: local });
   },
 
   remove: async (id) => {
@@ -103,18 +134,18 @@ export const useGen = create<GenState>((set, get) => ({
     if (get().hydrated) return;
     try {
       const r = await fetch(SERVER);
-      const j = await r.json();
-      const items = (j.items ?? []).map((it: any) => ({
-        id: it._id,
-        mode: it.mode,
-        title: it.title,
-        brief: it.brief,
-        model: it.model,
-        output: it.output,
-        images: it.images,
-        refs: it.refs,
-        createdAt: it._savedAt ?? it.createdAt,
-      }));
+      const j = (await r.json()) as { items?: unknown };
+      const items = Array.isArray(j.items)
+        ? j.items.filter(isStoredGeneration).map((item) => ({
+            id: item._id,
+            mode: item.mode,
+            title: item.title,
+            brief: item.brief,
+            model: item.model,
+            output: item.output,
+            createdAt: item._savedAt,
+          }))
+        : [];
       set({ generations: items, hydrated: true });
     } catch {
       set({ hydrated: true });

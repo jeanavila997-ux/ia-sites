@@ -16,7 +16,6 @@ function escapeXml(s: string) {
 
 export async function buildSiteZip(opts: ExportOptions): Promise<Blob> {
   const zip = new JSZip();
-  const safeTitle = opts.title.replace(/[^a-z0-9-_]/gi, "-").slice(0, 60) || "site";
 
   // processa HTML: extrai <img src="..."> e converte data URLs em assets/
   const imgRegex = /<img\s+[^>]*src=["']([^"']+)["'][^>]*>/gi;

@@ -20,15 +20,6 @@ function formatSize(b: number) {
   return (b / 1024 / 1024).toFixed(2) + " MB";
 }
 
-function fileToBase64(f: File): Promise<string> {
-  return new Promise((res, rej) => {
-    const r = new FileReader();
-    r.onload = () => res((r.result as string).split(",")[1] ?? "");
-    r.onerror = rej;
-    r.readAsDataURL(f);
-  });
-}
-
 export function RefUploader() {
   const { refs, addRef, removeRef } = useGen();
   const inputRef = useRef<HTMLInputElement>(null);
