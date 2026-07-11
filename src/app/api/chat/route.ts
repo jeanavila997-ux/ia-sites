@@ -1,5 +1,6 @@
 import { NextRequest } from "next/server";
 import { streamChat, ping, listLocalModels } from "@/lib/ollama";
+import { errorMessage, LIMITS, parseChatRequest, readJsonBody, RequestValidationError } from "@/lib/validation";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -7,26 +8,32 @@ export const dynamic = "force-dynamic";
 export async function GET() {
   const ok = await ping();
   const models = ok ? await listLocalModels() : [];
-  return Response.json({ ok, base: process.env.OLLAMA_BASE_URL ?? "http://localhost:11434", models });
+  return Response.json({ ok, models });
 }
 
 export async function POST(req: NextRequest) {
-  const { model, messages, temperature } = await req.json();
-  if (!model || !Array.isArray(messages)) {
-    return new Response("payload inválido", { status: 400 });
+  let payload: ReturnType<typeof parseChatRequest>;
+  try {
+    payload = parseChatRequest(await readJsonBody(req, LIMITS.chatRequestBytes));
+  } catch (error) {
+    if (!(error instanceof RequestValidationError)) {
+      console.error("Falha ao processar o payload de chat.", error);
+    }
+    return Response.json({ error: errorMessage(error, "Não foi possível processar a requisição.") }, { status: 400 });
   }
+
   const encoder = new TextEncoder();
   const stream = new ReadableStream({
     async start(controller) {
       try {
-        for await (const chunk of streamChat({ model, messages, temperature, signal: req.signal })) {
+        for await (const chunk of streamChat({ ...payload, signal: req.signal })) {
           controller.enqueue(encoder.encode(`data: ${JSON.stringify({ chunk })}\n\n`));
         }
         controller.enqueue(encoder.encode(`data: ${JSON.stringify({ done: true })}\n\n`));
         controller.close();
-      } catch (err) {
-        const msg = err instanceof Error ? err.message : String(err);
-        controller.enqueue(encoder.encode(`data: ${JSON.stringify({ error: msg })}\n\n`));
+      } catch (error) {
+        console.error("Falha no streaming do Ollama.", error);
+        controller.enqueue(encoder.encode(`data: ${JSON.stringify({ error: "O serviço de IA não está disponível no momento." })}\n\n`));
         controller.close();
       }
     },

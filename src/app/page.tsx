@@ -1,13 +1,13 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { toast } from "sonner";
-import { Globe, Megaphone, Map, Github, RefreshCw, Circle, Sparkles } from "lucide-react";
+import { Globe, Megaphone, Map, Circle, Sparkles } from "lucide-react";
 import { ModelPicker } from "@/components/ModelPicker";
 import { BriefEditor } from "@/components/BriefEditor";
 import { OutputPanel } from "@/components/OutputPanel";
 import { HistoryPanel } from "@/components/HistoryPanel";
-import { useGen, ROLE_FOR_MODE, type GenerationMode, type ReferenceFile } from "@/store/generation";
+import { useGen, ROLE_FOR_MODE, type GenerationMode } from "@/store/generation";
 import { MODELS, DEFAULT_MODEL_BY_ROLE } from "@/lib/models";
 import { SITE_SYSTEM, CREATIVE_SYSTEM, PLANNER_SYSTEM } from "@/lib/prompts";
 import { cn } from "@/lib/utils";
@@ -24,6 +24,12 @@ const TABS: { id: GenerationMode; label: string; icon: typeof Globe; color: stri
   { id: "planner", label: "Planejamento", icon: Map, color: "from-emerald-500 to-teal-500" },
 ];
 
+type ChatMessage = {
+  role: "system" | "user" | "assistant";
+  content: string;
+  images?: string[];
+};
+
 export default function Home() {
   const [mode, setMode] = useState<GenerationMode>("site");
   const [model, setModel] = useState<string>(DEFAULT_MODEL_BY_ROLE.code);
@@ -37,7 +43,7 @@ export default function Home() {
     setModel(DEFAULT_MODEL_BY_ROLE[ROLE_FOR_MODE[mode]]);
     setBrief("");
     clearRefs();
-  }, [mode]);
+  }, [clearRefs, mode]);
 
   // ping Ollama ao montar
   useEffect(() => {
@@ -60,7 +66,7 @@ export default function Home() {
       const textRefs = refs.filter((r) => r.kind !== "image");
       const imageRefs = refs.filter((r) => r.kind === "image");
 
-      const messages: any[] = [{ role: "system", content: SYSTEM[mode] }];
+      const messages: ChatMessage[] = [{ role: "system", content: SYSTEM[mode] }];
 
       if (textRefs.length) {
         const NL = String.fromCharCode(10);
@@ -74,7 +80,7 @@ export default function Home() {
         });
       }
 
-      const userMsg: any = { role: "user", content: brief };
+      const userMsg: ChatMessage = { role: "user", content: brief };
       // multimodal: imagens inline no payload Ollama
       if (imageRefs.length) {
         userMsg.images = imageRefs.map((r) => r.imageDataUrl!).filter(Boolean);
@@ -124,15 +130,19 @@ export default function Home() {
         }
       }
 
-      // salva no histórico (incluindo refs)
-      save({
-        mode,
-        title: brief.slice(0, 60) + (brief.length > 60 ? "..." : ""),
-        brief,
-        model,
-        output: full,
-        refs: [...refs],
-      });
+      // Anexos são usados somente na geração atual e não ficam no histórico persistente.
+      try {
+        await save({
+          mode,
+          title: brief.slice(0, 60) + (brief.length > 60 ? "..." : ""),
+          brief,
+          model,
+          output: full,
+        });
+      } catch (error) {
+        console.error("Falha ao salvar o histórico.", error);
+        toast.warning("Geração concluída, mas não foi salva no histórico.");
+      }
 
       // limpa anexos após envio bem-sucedido
       clearRefs();

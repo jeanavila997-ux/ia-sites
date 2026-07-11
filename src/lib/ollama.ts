@@ -4,7 +4,11 @@
 const BASE = process.env.OLLAMA_BASE_URL ?? "http://localhost:11434";
 const API_KEY = process.env.OLLAMA_API_KEY;
 
-type Msg = { role: "system" | "user" | "assistant"; content: string };
+type Msg = {
+  role: "system" | "user" | "assistant";
+  content: string;
+  images?: string[];
+};
 
 interface ChatOptions {
   model: string;

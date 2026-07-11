@@ -2,7 +2,6 @@
 import { useEffect, useState } from "react";
 import { Image as ImageIcon, Loader2, Download, Sparkles, RefreshCw, Server } from "lucide-react";
 import { toast } from "sonner";
-import { downloadBlob } from "@/lib/exporter";
 import { cn } from "@/lib/utils";
 
 interface BackendInfo {
@@ -17,7 +16,7 @@ export function ImagePanel() {
   const [negative, setNegative] = useState("lowres, bad anatomy, blurry");
   const [size, setSize] = useState<"1024x576" | "768x768" | "576x1024">("1024x576");
   const [generating, setGenerating] = useState(false);
-  const [images, setImages] = useState<{ url: string; meta: any }[]>([]);
+  const [images, setImages] = useState<{ url: string; meta: Record<string, unknown> }[]>([]);
 
   const checkBackend = async () => {
     try {
@@ -120,7 +119,12 @@ export function ImagePanel() {
         />
         <select
           value={size}
-          onChange={(e) => setSize(e.target.value as any)}
+          onChange={(e) => {
+            const nextSize = e.target.value;
+            if (nextSize === "1024x576" || nextSize === "768x768" || nextSize === "576x1024") {
+              setSize(nextSize);
+            }
+          }}
           className="px-2 py-2 rounded-lg bg-bg-900 border border-white/5 text-xs"
         >
           <option value="1024x576">16:9 (1024×576)</option>

@@ -1,3 +1,5 @@
+import { LIMITS } from "@/lib/validation";
+
 // Extração de texto de arquivos uploadados.
 // Roda no servidor (Node) usando pdf-parse + mammoth + leitura direta.
 
@@ -25,7 +27,7 @@ export interface ExtractedFile {
   truncated?: boolean;
 }
 
-const MAX_TEXT_CHARS = 50_000;
+const MAX_TEXT_CHARS = LIMITS.maxExtractedTextChars;
 
 export function classifyExt(filename: string): { ext: string; kind: FileKind } {
   const ext = (filename.split(".").pop() ?? "").toLowerCase();
@@ -53,20 +55,25 @@ export async function extractFromBuffer(
     let text = "";
     if (ext === "pdf") {
       try {
-        const pdfMod = await import("pdf-parse");
-        const pdfParse = (pdfMod as any).default ?? pdfMod;
-        const r = await pdfParse(buf);
-        text = r.text ?? "";
-      } catch (e) {
-        text = `[Erro ao extrair PDF: ${(e as Error).message}]`;
+        const { PDFParse } = await import("pdf-parse");
+        const parser = new PDFParse({ data: buf });
+        try {
+          text = (await parser.getText()).text ?? "";
+        } finally {
+          await parser.destroy();
+        }
+      } catch (error) {
+        console.error("Falha ao extrair PDF.", error);
+        text = "[Não foi possível extrair o conteúdo do PDF.]";
       }
     } else if (ext === "docx") {
       try {
         const m = await import("mammoth");
         const r = await m.extractRawText({ buffer: buf });
         text = r.value ?? "";
-      } catch (e) {
-        text = `[Erro ao extrair DOCX: ${(e as Error).message}]`;
+      } catch (error) {
+        console.error("Falha ao extrair DOCX.", error);
+        text = "[Não foi possível extrair o conteúdo do DOCX.]";
       }
     }
     const truncated = text.length > MAX_TEXT_CHARS;
