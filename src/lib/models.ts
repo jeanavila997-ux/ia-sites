@@ -21,11 +21,11 @@ export interface ModelInfo {
 export const MODELS: ModelInfo[] = [
   // ── Tier 1: recomendados para sites/criativos ─────────────────────────────
   {
-    id: "kimi-k2.7-code:cloud",
+    id: "glm-5.4:cloud",
     role: "code",
-    label: "Kimi K2.7 Code",
-    description: "Modelo agentivo Moonshot AI focado em programação de longo prazo. Default para código.",
-    provider: "Moonshot AI",
+    label: "GLM 5.4",
+    description: "Z.ai, 1M de contexto, texto e imagem. Default para código.",
+    provider: "Z.ai",
     isCloud: true,
   },
   {
@@ -53,17 +53,17 @@ export const MODELS: ModelInfo[] = [
     isCloud: true,
   },
   {
-    id: "glm-5.2:cloud",
+    id: "glm-5.4:cloud",
     role: "planner",
-    label: "GLM 5.2",
-    description: "Z.ai — modelo principal para tarefas longas e planejamento multi-step.",
+    label: "GLM 5.4",
+    description: "Z.ai, modelo principal para tarefas longas e planejamento multi-step.",
     provider: "Z.ai",
     isCloud: true,
   },
   {
-    id: "nemotron-3-super:cloud",
+    id: "nemotron-3.5-super:cloud",
     role: "planner",
-    label: "Nemotron 3 Super",
+    label: "Nemotron 3.5 Super",
     description: "NVIDIA — raciocínio de alto desempenho + agentes de longa duração.",
     provider: "NVIDIA",
     isCloud: true,
@@ -102,9 +102,9 @@ export const MODELS: ModelInfo[] = [
 ];
 
 export const DEFAULT_MODEL_BY_ROLE: Record<ModelRole, string> = {
-  code: "kimi-k2.7-code:cloud",
+  code: "glm-5.4:cloud",
   creative: "qwen3.5:cloud",
-  planner: "glm-5.2:cloud",
+  planner: "glm-5.4:cloud",
   vision: "gemma4:31b-cloud",
   fast: "qwen3-coder-next:cloud",
   embed: "embeddinggemma:latest",
