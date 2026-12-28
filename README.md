@@ -27,9 +27,9 @@ cp .env.example .env.local
 
 | Papel | Modelo default | Função |
 |---|---|---|
-| **code** | `kimi-k2.7-code:cloud` | Geração de sites (HTML/CSS/JS) |
+| **code** | `glm-5.4:cloud` | Geração de sites (HTML/CSS/JS) |
 | **creative** | `qwen3.5:cloud` | Copy, headlines, criativos |
-| **planner** | `glm-5.2:cloud` | Arquitetura, planejamento |
+| **planner** | `glm-5.4:cloud` | Arquitetura, planejamento |
 | **vision** | `gemma4:31b-cloud` | Análise de imagens (briefings) |
 | **fast** | `qwen3-coder-next:cloud` | Sugestões inline |
 | **embed** | `embeddinggemma:latest` | Embeddings / RAG |

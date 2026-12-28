@@ -139,7 +139,7 @@ Write-Host ""
 
 if (-not $ollamaOk) {
   Write-Host "⚠  Ollama não foi detectado." -ForegroundColor Yellow
-  Write-Host "   Instale de https://ollama.com/download e rode: ollama pull kimi-k2.7-code:cloud" -ForegroundColor Yellow
+  Write-Host "   Instale de https://ollama.com/download e rode: ollama pull glm-5.4:cloud" -ForegroundColor Yellow
   Write-Host ""
 }
 
